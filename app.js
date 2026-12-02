@@ -2,13 +2,15 @@
   "use strict";
 
   // ---------- 저장 ----------
-  var APP_VERSION = "1.39 (2026-12-02)";
+  var APP_VERSION = "1.40 (2026-12-02)";
   var KEY = "travelEnglish.v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
   }
   function save() {
+    if (window.__noSave) return; // 백업에서 되살리는 중에는 저장 안 함
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (window.__afterSave) try { window.__afterSave(); } catch (e) {}
   }
   var state = load();
   state.level = state.level || 1;
