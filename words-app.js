@@ -128,7 +128,7 @@
     if (st.needR) items.push({ ok: st.r, ic: "🔁", t: "단어 복습" + (due ? " (" + due + "개)" : ""), go: "review" });
     if (st.needSR || st.sr || (TE.sentDue && TE.sentDue() > 0)) items.push({ ok: st.sr, ic: "🧠", t: "문장 복습" + (TE.sentTodayLabel ? TE.sentTodayLabel() : ""), go: "srev" });
     items.push({ ok: st.w, ic: "📖", t: set ? "오늘의 단어 (" + stageName(set.stage) + ")" : "오늘의 단어 (모두 배웠어요!)", go: "words" });
-    items.push({ ok: st.s, ic: "📝", t: "오늘의 문장" + (function () { var d = state.daily[today()]; return d && d.dones ? " (" + d.dones.filter(Boolean).length + "/" + d.dones.length + ")" : ""; })(), go: "today" });
+    items.push({ ok: st.s, ic: "📝", t: "오늘의 문장" + (function () { var d = state.daily[today()]; return d && d.dones && d.dones.length > 1 ? " (" + d.dones.filter(Boolean).length + "/" + d.dones.length + ")" : ""; })(), go: "today" });
     if (window.DIALOGS) items.push({ ok: st.dDone, ic: "🎧", t: "듣고 대답하기 (1장면)", go: "dlg" });
     if (st.needS || st.stDone) items.push({ ok: st.stDone, ic: "🧳", t: "여행 이야기 (" + (TE.storyTripName ? TE.storyTripName().replace(" 여행", "") : "여행") + ")", go: "story" });
     var html = items.map(function (it) {

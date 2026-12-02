@@ -64,18 +64,29 @@
     var id = S.ids[S.pos], sen = TE.byId(id), R = state.sRev[id];
     if (!C || C.id !== id) C = { id: id, shown: false, heard: null };
     var dots = '<div class="sr-dots">' + S.ids.map(function (x, k) { return '<i class="' + (k < S.pos ? "on" : "") + '"></i>'; }).join("") + "</div>";
-    var first = sen.en.split(" ").slice(0, 2).join(" ");
+    // 힌트: 처음엔 앞 두 단어, 기억날수록 줄어들어요 (0번째: 두 단어 → 1: 한 단어 → 2: 첫 글자 → 3번째부터 없음)
+    function hintText(lv) {
+      var w = sen.en.split(" ");
+      return w.map(function (x, k) {
+        if (k < lv) return x;
+        if (lv === 0 && k === 0) return x.charAt(0) + "…";
+        return "＿";
+      }).join(" ");
+    }
+    var nW = sen.en.split(" ").length, autoLv = [2, 1, 0][R.box];
+    if (autoLv) autoLv = Math.min(autoLv, Math.max(1, nW - 2)); // 짧은 문장은 힌트를 덜 보여 줘요
+    var first = hintText(Math.max(1, autoLv || 1));
     var html = top + dots +
       '<div class="small">' + (S.pos + 1) + " / " + S.ids.length + " · 이 뜻을 영어로 말해 보세요" + (R.box ? " · " + R.box + "번째 복습" : "") + "</div>" +
       '<div class="sr-ko">' + esc(sen.ko) + "</div>";
     if (!C.shown) {
-      html += '<div class="sr-hint" id="srHint"></div>' +
+      html += '<div class="sr-hint" id="srHint">' + (autoLv !== undefined ? "💡 " + esc(hintText(autoLv)) : "") + "</div>" +
         '<div class="row"><button class="big mic primary" id="srMic">🎤 말해 보기</button></div>' +
-        '<div class="row"><button id="srHintB">💡 첫 단어</button><button id="srShow">👀 정답 보기</button></div><div id="srRes"></div>';
+        '<div class="row"><button id="srHintB">💡 힌트 더</button><button id="srShow">👀 정답 보기</button></div><div id="srRes"></div>';
     } else {
       html += '<div class="en" id="srEn"></div><div id="srExp"></div>' +
         '<div class="row"><button id="srPlay">🔊 듣기</button><button id="srSlow">🐢 천천히</button><button id="srBuild">🧩 나눠 듣기</button></div>' +
-        '<div class="small" style="margin-top:2px">🧩 나눠 듣기: 앞부분부터 조금씩 늘려 가며 들려줘요. 따라 말하면 긴 문장도 쉽게 외워져요.</div>' +
+        '<div class="small" style="margin-top:2px">🧩 나눠 듣기: 끝부분부터 조금씩 늘려 가며 들려줘요 (the bill → have the bill → Can I have the bill?). 따라 말하면 긴 문장도 쉽게 외워져요.</div>' +
         '<div id="srRes">' + (C.heard ? C.heard : "") + "</div>" +
         '<div class="label" style="margin-top:8px">기억났나요?</div>' +
         '<div class="row"><button class="big" id="srBad">😅 헷갈렸어요<br><span class="small">내일 다시</span></button><button class="big primary" id="srGood">😊 기억났어요<br><span class="small">' + INTERVALS[Math.min(R.box + 1, INTERVALS.length - 1)] + "일 뒤에</span></button></div>";
@@ -83,7 +94,7 @@
     $("srevMain").innerHTML = html;
     bindTop();
     if (!C.shown) {
-      $("srHintB").onclick = function () { $("srHint").textContent = "💡 " + first + " …"; };
+      $("srHintB").onclick = function () { var lv = Math.min((C.lv === undefined ? (autoLv === undefined ? 0 : autoLv) : C.lv) + 1, sen.en.split(" ").length); C.lv = lv; $("srHint").textContent = "💡 " + hintText(lv); };
       $("srShow").onclick = function () { reveal(); };
       $("srMic").onclick = function () {
         TE.listen($("srMic"), sen.en, $("srRes"), function (ok) {
@@ -103,11 +114,11 @@
   }
   function reveal() { C.shown = true; render(); TE.speak(TE.byId(C.id).en); }
 
-  // 앞에서부터 조금씩 늘려 가며 읽기: "Could you" → "Could you let me know" → 전체
+  // 뒤에서부터 조금씩 늘려 가며 읽기: "the bill?" → "have the bill?" → "Can I have the bill?"
   function buildUp(en) {
     var synth = window.speechSynthesis; if (!synth) { TE.speak(en); return; }
     var w = en.split(/\s+/), parts = [], step = w.length <= 4 ? 2 : 3;
-    for (var n = step; n < w.length; n += step) parts.push(w.slice(0, n).join(" ").replace(/[,.!?]$/, ""));
+    for (var n = step; n < w.length; n += step) parts.push(w.slice(w.length - n).join(" "));
     parts.push(en);
     synth.cancel();
     var vs = synth.getVoices().filter(function (v) { return /^en[-_]/i.test(v.lang); });

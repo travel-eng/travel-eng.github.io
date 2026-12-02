@@ -2,7 +2,7 @@
   "use strict";
 
   // ---------- 저장 ----------
-  var APP_VERSION = "1.38 (2026-11-27)";
+  var APP_VERSION = "1.39 (2026-12-02)";
   var KEY = "travelEnglish.v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -273,7 +273,7 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
-  var DAILY_N = 2;       // 하루 문장 개수
+  var DAILY_N = 1;       // 하루 새 문장 개수 (2026-12-02: 2→1, 대신 복습으로 여러 번 반복)
   var todayCur = -1;     // 지금 보고 있는 오늘 문장 번호(0, 1)
   function pickNew(k, used) {
     var p = pool(state.level, "all");
@@ -292,6 +292,8 @@
     if (!d) d = state.daily[k] = { ids: [], dones: [] };
     if (!d.ids) { d.ids = d.id ? [d.id] : []; d.dones = d.id ? [!!d.done] : []; }
     d.ids = d.ids.filter(function (id) { return byId(id); });
+    // 아직 안 외운 남는 문장은 빼기 (예전 2문장 날 → 1문장). 외운 문장은 그대로 둬요.
+    while (d.ids.length > DAILY_N) { var j = d.dones.lastIndexOf(false); if (j < 0) break; d.ids.splice(j, 1); d.dones.splice(j, 1); }
     while (d.ids.length < DAILY_N) { var s = pickNew(k, used); used[s.id] = true; d.ids.push(s.id); d.dones.push(false); }
     d.id = d.ids[0];
     d.done = d.dones.every(Boolean);
@@ -313,7 +315,8 @@
     var s = todaySentence();
     var d = new Date();
     var rec = state.daily[dateKey()];
-    $("todayDate").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 · 📝 오늘의 문장 " + (todayCur + 1) + "/" + DAILY_N;
+    $("todayDate").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 · 📝 오늘의 문장" + (rec.ids.length > 1 ? " " + (todayCur + 1) + "/" + rec.ids.length : "");
+    $("todaySeg").classList.toggle("hidden", rec.ids.length < 2);
     $("todaySeg").innerHTML = rec.ids.map(function (id, i) {
       return '<button data-i="' + i + '" class="' + (i === todayCur ? "on" : "") + '">' + (rec.dones[i] ? "✅ " : "") + "문장 " + (i + 1) + "</button>";
     }).join("");
@@ -326,7 +329,7 @@
     var done = rec.dones[todayCur];
     var btn = $("todayDone");
     btn.disabled = done;
-    btn.textContent = rec.done ? "✔ 오늘 2문장 완료!" : done ? "✔ 이 문장 외웠어요" : "✔ 문장 " + (todayCur + 1) + " 외웠어요";
+    btn.textContent = rec.done ? "✔ 오늘 문장 완료!" : done ? "✔ 이 문장 외웠어요" : rec.ids.length > 1 ? "✔ 문장 " + (todayCur + 1) + " 외웠어요" : "✔ 이 문장 외웠어요";
     var total = 0;
     Object.keys(state.daily).forEach(function (k) { var r = state.daily[k]; total += r.dones ? r.dones.filter(Boolean).length : (r.done ? 1 : 0); });
     var st = streak();
