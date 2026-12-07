@@ -1,4 +1,4 @@
-// 📻 듣기만 하기: 배운 단어·문장을 자동으로 계속 들려주기 (영어 → 한국어 뜻 → 영어 천천히)
+// 📻 듣기만 하기: 배운 단어·문장을 자동으로 계속 들려주기 (영어 → 영어 천천히, 뜻은 화면에만)
 // 오늘 배운 것 먼저, 그다음 예전 것을 섞어서. 하루 5분 들으면 그날 도장.
 (function () {
   var TE = window.TE, $ = TE.$, esc = TE.esc, state = TE.state;
@@ -66,8 +66,8 @@
     if (P.i >= P.list.length) { var b = build(state.lsnMode || "m"); P.list = b.list.slice(b.todayN).length ? shuffle(b.list) : b.list; P.i = 0; }
     var it = P.list[P.i];
     show();
-    var steps = [[it.en, "en", 0.9], [it.ko, "ko", 1.0], [it.en, "en", 0.65]];
-    if (!it.ko) steps.splice(1, 1);
+    // 2026-12-07: 한국어 뜻은 소리로 안 읽고 화면에만 (영어 → 영어 천천히)
+    var steps = [[it.en, "en", 0.9], [it.en, "en", 0.65]];
     (function run(k) {
       if (!P.on) return;
       if (k >= steps.length) { P.i++; setTimeout(play, 600); return; }
@@ -113,9 +113,9 @@
     var box = $("lsnNow"); if (!box) return;
     if (!P.on) { box.innerHTML = '<div class="small">▶ 시작을 누르면 배운 단어와 문장을 계속 들려줘요. 화면은 안 봐도 돼요.</div>'; return; }
     var it = P.list[P.i]; if (!it) return;
-    box.innerHTML = '<div class="lsn-en' + (P.step === 1 ? " dim" : "") + '">' + esc(it.en) + "</div>" +
-      '<div class="lsn-ko' + (P.step === 1 ? "" : " dim") + '">' + esc(it.ko) + "</div>" +
-      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 영어", "🇰🇷 뜻", "🐢 천천히 영어"][P.step] + "</div>";
+    box.innerHTML = '<div class="lsn-en">' + esc(it.en) + "</div>" +
+      '<div class="lsn-ko">' + esc(it.ko) + "</div>" +
+      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 영어", "🐢 천천히 영어"][P.step] + "</div>";
   }
   function render() {
     var m = state.lsnMode || "m";
@@ -125,7 +125,7 @@
       '<div id="lsnNow" class="lsn-now"></div>' +
       '<div class="row">' + (P.on ? '<button class="big" id="lsnStop">⏸ 멈춤</button><button class="big" id="lsnSkip">⏭ 다음</button>' : '<button class="big primary" id="lsnStart">▶ 시작</button>') + "</div>" +
       '<div class="small" id="lsnTime">' + timeText() + "</div>" +
-      '<div class="small" style="margin-top:4px">순서: 영어 → 한국어 뜻 → 영어 천천히. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
+      '<div class="small" style="margin-top:4px">순서: 영어 → 영어 천천히. 뜻은 화면에만 나와요. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
     show();
     Array.prototype.forEach.call($("lsnMain").querySelectorAll("[data-lb]"), function (b) { b.onclick = function () { stop(); TE.showTab("todo"); }; });
     Array.prototype.forEach.call($("lsnSeg").querySelectorAll("button"), function (b) {
