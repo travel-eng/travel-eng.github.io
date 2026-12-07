@@ -98,7 +98,8 @@
     var dd = !!(r.dlg && r.dlg.length), dok = !r.needD || dd;
     var srd = !!r.sr, srok = !r.needSR || srd;
     var bd = !!r.blk, bok = !r.needB || bd;
-    return { s: s, w: w, r: rv, st: so, stDone: sd, needR: !!r.needR, needS: !!r.needS, d: dok, dDone: dd, needD: !!r.needD, sr: srd, needSR: !!r.needSR, b: bd, needB: !!r.needB, all: s && w && rv && so && dok && srok && bok, any: s || w || !!r.r || sd || dd || srd || bd };
+    var ls = (r.lsn || 0) >= 300; // 📻 5분 들으면 그것만으로도 도장
+    return { s: s, w: w, r: rv, st: so, stDone: sd, needR: !!r.needR, needS: !!r.needS, d: dok, dDone: dd, needD: !!r.needD, sr: srd, needSR: !!r.needSR, b: bd, needB: !!r.needB, lsn: ls, all: (s && w && rv && so && dok && srok && bok) || ls, any: s || w || !!r.r || sd || dd || srd || bd || !!r.lsn };
   }
   function checkDay() {
     ensureNeedR();
@@ -141,7 +142,9 @@
     }).join("");
     var doneN = items.filter(function (it) { return it.ok; }).length;
     if (st.all) html += '<div class="result ok" style="text-align:center">💮 오늘 다 했어요. 참 잘했어요!</div>';
-    else html += '<div class="small" style="text-align:center;margin-top:3px">' + doneN + " / " + items.length + " 완료 · 다 하면 도장 💮</div>";
+    else html += '<div class="small" style="text-align:center;margin-top:3px">' + doneN + " / " + items.length + " 완료 · 다 하거나 📻 5분 들으면 도장 💮</div>";
+    var lm = TE.lsnMinutes ? TE.lsnMinutes() : 0;
+    html = '<div class="lsn-go"><button class="primary" data-go="lsn">📻 듣기만 하기</button><span class="small">' + (st.lsn ? "✅ 오늘 5분 들었어요" : "오늘 " + lm + "분 · 5분 들으면 도장") + "</span></div>" + html;
     // 도장 조건이 아닌 활동 (잠시 쉬어 가는 중)
     var opt = [];
     if (window.DIALOGS && !st.needD) opt.push('<button data-go="dlg">' + (st.dDone ? "✅ " : "") + "🎧 듣고 대답하기</button>");
@@ -164,6 +167,7 @@
         if (g === "today") { TE.showTab("today"); return; }
         if (g === "srev") { TE.showTab("srev"); return; }
         if (g === "blk") { TE.showTab("blk"); return; }
+        if (g === "lsn") { TE.showTab("lsn"); return; }
         if (g === "story") { TE.showTab("story", "🧳 여행 이야기"); return; }
         if (g === "dlg") { TE.showTab("practice", "🎧 듣고 대답하기"); if (TE.openDialogs) TE.openDialogs(); return; }
         if (g === "review") { mode = "review"; if (dueList().length) startReview(); else startPractice(); }
@@ -511,6 +515,7 @@
         [st.w, "오늘의 단어"],
         [st.s, "오늘의 문장"],
         r.needB || st.b ? [st.b, "문장 늘리기"] : null,
+        r.lsn ? [st.lsn, "📻 듣기 " + Math.floor(r.lsn / 60) + "분"] : null,
         r.needD || st.dDone ? [st.dDone, "듣고 대답하기"] : null,
         r.needS || st.stDone ? [st.stDone, "여행 이야기"] : null
       ].filter(Boolean).map(function (x) { return (x[0] ? "✅" : "⬜") + " " + x[1]; }).join(" &nbsp; ") + "</div>" + body;

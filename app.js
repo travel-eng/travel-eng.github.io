@@ -2,7 +2,7 @@
   "use strict";
 
   // ---------- 저장 ----------
-  var APP_VERSION = "1.45 (2026-12-07)";
+  var APP_VERSION = "1.46 (2026-12-07)";
   var KEY = "travelEnglish.v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -419,16 +419,18 @@
       bar.querySelector("button").onclick = function () { showTab("todo"); };
       $("tab-" + name).insertBefore(bar, $("tab-" + name).firstChild);
     }
-    ["todo", "today", "srev", "blk", "story", "words", "game", "practice", "cal", "settings"].forEach(function (t) {
+    ["todo", "today", "srev", "blk", "lsn", "story", "words", "game", "practice", "cal", "settings"].forEach(function (t) {
       $("tab-" + t).classList.toggle("hidden", t !== name);
     });
-    var navName = name === "today" || name === "cal" || name === "srev" || name === "blk" ? "todo" : name;
+    var navName = name === "today" || name === "cal" || name === "srev" || name === "blk" || name === "lsn" ? "todo" : name;
     Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (b) {
       b.classList.toggle("on", b.dataset.tab === navName);
     });
     if (name === "todo" && window.TE.renderTodo) window.TE.renderTodo();
     if (name === "srev" && window.TE.renderSRev) window.TE.renderSRev();
     if (name === "blk" && window.TE.renderBlk) window.TE.renderBlk();
+    if (name !== "lsn" && window.TE.stopLsn) window.TE.stopLsn();
+    if (name === "lsn" && window.TE.renderLsn) window.TE.renderLsn();
     if (name === "settings") renderList();
     if (name === "today") { renderToday(); if (window.TE.renderCalendar) window.TE.renderCalendar(); }
     if (name === "cal" && window.TE.renderCalendar) window.TE.renderCalendar();
