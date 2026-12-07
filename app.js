@@ -2,7 +2,7 @@
   "use strict";
 
   // ---------- 저장 ----------
-  var APP_VERSION = "1.52 (2026-12-07)";
+  var APP_VERSION = "1.53 (2026-12-08)";
   var KEY = "travelEnglish.v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -298,10 +298,20 @@
     });
     if (!d) d = state.daily[k] = { ids: [], dones: [] };
     if (!d.ids) { d.ids = d.id ? [d.id] : []; d.dones = d.id ? [!!d.done] : []; }
-    d.ids = d.ids.filter(function (id) { return byId(id); });
+    var keep = d.ids.map(function (id) { return !!byId(id); });
+    d.dones = d.dones.filter(function (x, i) { return keep[i]; });
+    d.ids = d.ids.filter(function (id, i) { return keep[i]; });
     // 아직 안 외운 남는 문장은 빼기 (예전 2문장 날 → 1문장). 외운 문장은 그대로 둬요.
     while (d.ids.length > DAILY_N) { var j = d.dones.lastIndexOf(false); if (j < 0) break; d.ids.splice(j, 1); d.dones.splice(j, 1); }
     while (d.ids.length < DAILY_N) { var s = pickNew(k, used); used[s.id] = true; d.ids.push(s.id); d.dones.push(false); }
+    // 예전 버전이 고른 오늘 문장에 🌱 늘리기 단계가 없으면 (아직 안 외웠을 때 한 번만) 단계가 있는 문장으로 바꾸기
+    var GS = window.GROW_S;
+    if (GS && !d.swapped && d.ids.length && !d.dones[0] && byId(d.ids[0]) && !GS[byId(d.ids[0]).en]) {
+      delete used[d.ids[0]];
+      var ns = pickNew(k, used);
+      if (ns && GS[ns.en]) { d.ids[0] = ns.id; }
+      d.swapped = true;
+    }
     d.id = d.ids[0];
     d.done = d.dones.every(Boolean);
     save();

@@ -46,8 +46,8 @@
   }
   function todaySet() {
     var t = TE.dateKey(), b = state.blk;
-    if (b && b.date === t && b.sid) return b;
     var ids = TE.todayIds ? TE.todayIds() : [];
+    if (b && b.date === t && b.sid && (b.sid === ids[0] || b.pos > 0)) return b;
     state.blk = { date: t, sid: ids[0], pos: 0, ok: 0 };
     TE.save();
     return state.blk;

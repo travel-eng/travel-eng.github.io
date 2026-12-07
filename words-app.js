@@ -91,6 +91,12 @@
     if (r.needB === undefined && TE.renderBlk) { r.needB = !r.stamp; if (!r.stamp) { r.needD = false; r.needS = false; } TE.save(); }
     // 2026-12-07 (v1.52): 하루 필수 = 📻 듣기 5분 + 🌱 문장 늘리기(오늘의 문장) + 📖 단어 (+ 복습 있는 날)
     if (r.v3 === undefined) { r.v3 = !r.stamp; if (!r.stamp) { r.needB = true; r.needD = false; r.needS = false; } TE.save(); }
+    // v1.53: 사용자 요청 — 이미 도장 받은 오늘(2026-12-08)도 새 방식으로 보여 주기 (한 번만, 도장·기록은 그대로)
+    if (!state.v3fix && TE.sentDue && TE.renderBlk && TE.renderLsn) {
+      state.v3fix = today();
+      if (!r.v3) { r.v3 = true; r.needB = true; r.needD = false; r.needS = false; r.needR = !!r.r || dueList().length > 0; r.needSR = !!r.sr || TE.sentDue() > 0; }
+      TE.save();
+    }
   }
   function dayStatus(key) {
     var r = state.cal[key] || {};
