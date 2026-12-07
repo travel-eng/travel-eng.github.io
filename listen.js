@@ -55,11 +55,13 @@
     var v = voice(lang === "ko" ? /^ko/i : /^en[-_]/i);
     u.lang = lang === "ko" ? "ko-KR" : "en-US"; if (v) { u.voice = v; u.lang = v.lang; }
     u.rate = rate;
-    u.onend = function () { setTimeout(next, 700); };
+    // 끝나고 따라 말할 틈 (문장이 길수록 조금 더 길게)
+    var gap = lang === "ko" ? 700 : 1200 + text.length * 70;
+    u.onend = function () { setTimeout(next, gap); };
     u.onerror = function () { setTimeout(next, 300); };
     synth.speak(u);
     // 끝 신호가 안 오는 폰을 위해 시간 넘으면 다음으로
-    setTimeout(next, 2500 + text.length * (lang === "ko" ? 260 : 160) / rate);
+    setTimeout(next, gap + 2500 + text.length * (lang === "ko" ? 260 : 160) / rate);
   }
   function play() {
     if (!P.on) return;
@@ -67,7 +69,7 @@
     var it = P.list[P.i];
     show();
     // 2026-12-07: 한국어 뜻은 소리로 안 읽고 화면에만 (영어 → 영어 천천히)
-    var steps = [[it.en, "en", 1.0], [it.en, "en", 0.8]]; // 원어민 보통 속도 한 번, 조금 천천히 한 번
+    var steps = [[it.en, "en", 1.0], [it.en, "en", 1.0]]; // 같은 원어민 속도로 두 번, 사이사이 따라 말할 틈
     (function run(k) {
       if (!P.on) return;
       if (k >= steps.length) { P.i++; setTimeout(play, 600); return; }
@@ -115,7 +117,7 @@
     var it = P.list[P.i]; if (!it) return;
     box.innerHTML = '<div class="lsn-en">' + esc(it.en) + "</div>" +
       '<div class="lsn-ko">' + esc(it.ko) + "</div>" +
-      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 원어민 속도", "🐢 조금 천천히"][P.step] + "</div>";
+      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 한 번 더 들어요", "🗣️ 따라 말해 봐요"][P.step] + "</div>";
   }
   function render() {
     var m = state.lsnMode || "m";
@@ -125,7 +127,7 @@
       '<div id="lsnNow" class="lsn-now"></div>' +
       '<div class="row">' + (P.on ? '<button class="big" id="lsnStop">⏸ 멈춤</button><button class="big" id="lsnSkip">⏭ 다음</button>' : '<button class="big primary" id="lsnStart">▶ 시작</button>') + "</div>" +
       '<div class="small" id="lsnTime">' + timeText() + "</div>" +
-      '<div class="small" style="margin-top:4px">순서: 원어민 속도 → 조금 천천히. 뜻은 화면에만 나와요. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
+      '<div class="small" style="margin-top:4px">같은 원어민 속도로 두 번 들려주고, 사이마다 따라 말할 틈이 있어요. 뜻은 화면에만 나와요. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
     show();
     Array.prototype.forEach.call($("lsnMain").querySelectorAll("[data-lb]"), function (b) { b.onclick = function () { stop(); TE.showTab("todo"); }; });
     Array.prototype.forEach.call($("lsnSeg").querySelectorAll("button"), function (b) {
