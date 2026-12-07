@@ -144,7 +144,9 @@
     if (st.all) html += '<div class="result ok" style="text-align:center">💮 오늘 다 했어요. 참 잘했어요!</div>';
     else html += '<div class="small" style="text-align:center;margin-top:3px">' + doneN + " / " + items.length + " 완료 · 다 하거나 📻 5분 들으면 도장 💮</div>";
     var lm = TE.lsnMinutes ? TE.lsnMinutes() : 0;
-    html = '<div class="lsn-go"><button class="primary" data-go="lsn">📻 듣기만 하기</button><span class="small">' + (st.lsn ? "✅ 오늘 5분 들었어요" : "오늘 " + lm + "분 · 5분 들으면 도장") + "</span></div>" + html;
+    // 📻 듣기만 하기: 다른 할 일과 같은 줄 모양 (5분 들으면 이것만으로도 도장)
+    html = '<div class="todo' + (st.lsn ? " done" : "") + '"><span class="chk">' + (st.lsn ? "✅" : "⬜") + '</span><span class="t">📻 듣기만 하기 (' + Math.min(lm, 5) + "/5분)</span>" +
+      '<button data-go="lsn"' + (st.lsn ? "" : ' class="primary"') + ">" + (st.lsn ? "다시 보기" : "하러 가기") + "</button></div>" + html;
     // 도장 조건이 아닌 활동 (잠시 쉬어 가는 중)
     var opt = [];
     if (window.DIALOGS && !st.needD) opt.push('<button data-go="dlg">' + (st.dDone ? "✅ " : "") + "🎧 듣고 대답하기</button>");
