@@ -19,7 +19,7 @@
     if (wantS) {
       ((state.daily[today] || {}).ids || []).forEach(function (id) { var s = TE.byId(id); if (s) put(first, s.en, s.ko); });
       var G = window.GROW, b = state.blk;
-      if (G && b && b.date === today && G[b.chain]) G[b.chain].slice(0, Math.max(b.pos, 0)).forEach(function (x) { put(first, x[0], x[1]); });
+      if (TE.blkSteps && b && b.date === today) TE.blkSteps().slice(0, Math.max(b.pos, 0)).forEach(function (x) { put(first, x[0], x[1]); });
     }
     if (wantW) (R.words || []).concat(R.rev || []).forEach(function (i) { var w = W[i]; if (w) put(first, w.en, w.ko); });
     // 예전 것

@@ -2,7 +2,7 @@
   "use strict";
 
   // ---------- 저장 ----------
-  var APP_VERSION = "1.51 (2026-12-07)";
+  var APP_VERSION = "1.52 (2026-12-07)";
   var KEY = "travelEnglish.v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -279,6 +279,11 @@
   var todayCur = -1;     // 지금 보고 있는 오늘 문장 번호(0, 1)
   function pickNew(k, used) {
     var p = pool(state.level, "all");
+    // 🌱 늘리기 단계가 준비된 문장을 먼저 (아직 안 배운 것이 있으면)
+    var GS = window.GROW_S || {};
+    var gp = p.filter(function (s) { return GS[s.en] && !used[s.id]; });
+    if (!gp.length) gp = allSentences().filter(function (s) { return GS[s.en] && !used[s.id] && s.level <= state.level + 1; });
+    if (gp.length) p = gp;
     var fresh = p.filter(function (s) { return !used[s.id]; });
     if (fresh.length) p = fresh;
     return p[(hash(k) + Object.keys(used).length * 7) % p.length];
@@ -513,7 +518,14 @@
   window.TE = {
     state: state, save: save, speak: speak, listen: listen, compare: compare, tokens: tokens,
     dateKey: dateKey, esc: esc, $: $, showResult: showResult, showTab: function (n, from) { showTab(n, from); }, renderList: function () { renderList(); },
-    allSentences: allSentences, byId: byId, version: APP_VERSION
+    allSentences: allSentences, byId: byId, version: APP_VERSION,
+    todayIds: function () { return todayRec().ids.slice(); },
+    // 🌱 문장 늘리기를 끝내면 오늘의 문장도 외운 것으로
+    markSentDone: function (id) {
+      var rec = todayRec(), i = rec.ids.indexOf(id); if (i < 0) return;
+      if (!rec.dones[i]) { rec.dones[i] = true; if (window.TE.logSentence) window.TE.logSentence(id); }
+      rec.done = rec.dones.every(Boolean); save();
+    }
   };
   init();
 })();

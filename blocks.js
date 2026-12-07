@@ -1,5 +1,5 @@
 // 🌱 문장 늘리기: 짧은 문장에서 시작해 단어를 하나씩 붙여 가며, 한국어 뜻을 보고 영어 단어 블록을 순서대로 누르기
-// 말하지 않아도 되는 쉬운 문장 연습 + 어순 익히기. 하루 사슬 하나 (4단계, 7단어 이하).
+// 오늘의 문장을 짧은 핵심부터 늘려 가요 (grow-sent.js). 다 하면 오늘의 문장 완료. "한 묶음 더"는 아래 연습 묶음.
 (function () {
   var TE = window.TE, $ = TE.$, esc = TE.esc, state = TE.state;
   var PER_DAY = 5;
@@ -38,25 +38,40 @@
     [["나는 / 이에요 / 피곤한", "상태도 am(~이다) 뒤에 써요. I tired.는 틀린 말이에요."], ["나는 / 이에요 / 아주 피곤한", "very는 tired 바로 앞."], ["나는 / 이에요 / 아주 피곤한 / 오늘", "시간(today)은 끝."], ["나는 / 이에요 / 아주 피곤하고 배고픈 / 오늘", "상태 두 개는 and로 잇고, today는 그대로 끝."]],
     [["그 방은 / 이에요 / 깨끗한", "'방은 → 이다 → 깨끗한' 순서예요."], ["그 방은 / 이에요 / 아주 깨끗한", "very는 clean 바로 앞."], ["그 호텔 방은 / 이에요 / 아주 깨끗한", "hotel이 room 앞에서 '어떤 방'인지 알려 줘요."], ["내 호텔 방은 / 이에요 / 아주 깨끗한", "The 대신 My(내)를 쓰면 '내 호텔 방'이 돼요."]]
   ];
-  function gloss(S, k) { var g = (GLOSS[S.chain] || [])[k]; return g || ["", ""]; }
-  // 오늘의 사슬 하나 (날마다 다음 사슬, 그날 안에서는 같은 사슬)
+  // ---- 오늘의 문장 늘리기 (오늘의 문장이 마지막 단계) + 원하면 "한 묶음 더"(위의 연습 묶음) ----
+  var GS = window.GROW_S || {};
+  function sentSteps(sid) {
+    var s = TE.byId(sid); if (!s) return [];
+    return GS[s.en] || [[s.en, s.ko, "", ""]];
+  }
   function todaySet() {
-    var t = TE.dateKey();
-    if (state.blk && state.blk.date === t && state.blk.chain !== undefined) return state.blk;
-    var n = state.blkN || 0;
-    state.blk = { date: t, chain: n % CHAINS.length, pos: 0, ok: 0 };
-    state.blkN = n + 1;
+    var t = TE.dateKey(), b = state.blk;
+    if (b && b.date === t && b.sid) return b;
+    var ids = TE.todayIds ? TE.todayIds() : [];
+    state.blk = { date: t, sid: ids[0], pos: 0, ok: 0 };
     TE.save();
     return state.blk;
   }
-  function steps() { return CHAINS[todaySet().chain]; }
+  var X = false; // true = "한 묶음 더" 연습 중
+  function extraSet() {
+    var t = TE.dateKey(), b = state.blkX;
+    if (b && b.date === t && b.pos < CHAINS[b.chain].length) return b;
+    var n = state.blkN || 0;
+    state.blkX = { date: t, chain: n % CHAINS.length, pos: 0, ok: 0 };
+    state.blkN = n + 1; TE.save();
+    return state.blkX;
+  }
+  function cur() {
+    if (X) { var E = state.blkX && state.blkX.date === TE.dateKey() ? state.blkX : extraSet(); return { S: E, ST: CHAINS[E.chain].map(function (x, k) { var g = (GLOSS[E.chain] || [])[k] || ["", ""]; return [x[0], x[1], g[0], g[1]]; }) }; }
+    var S = todaySet(); return { S: S, ST: sentSteps(S.sid) };
+  }
   // 앞 문장에 없던 단어 (새로 붙은 단어) 표시용
   function newMask(cur, prev) {
     var left = {};
     (prev ? words(prev) : []).forEach(function (w) { var k = w.toLowerCase(); left[k] = (left[k] || 0) + 1; });
     return words(cur).map(function (w) { var k = w.toLowerCase(); if (left[k]) { left[k]--; return false; } return true; });
   }
-  TE.blkLabel = function () { var s = todaySet(); return " (" + Math.min(s.pos, steps().length) + "/" + steps().length + ")"; };
+  TE.blkLabel = function () { var s = todaySet(), n = sentSteps(s.sid).length; return " (" + Math.min(s.pos, n) + "/" + n + ")"; };
 
   var C = null; // 지금 문제 { id, pool:[{w,used}], placed:[idx], tries, state: "play"|"ok"|"show" }
   function newCard(sen, prev) {
@@ -67,20 +82,26 @@
   }
 
   function render() {
-    var S = todaySet(), box = $("blkMain"), ST = steps();
-    var top = '<div class="subhead"><button class="back" data-bk="todo">◀ 할 일</button><div class="label" style="margin:0">🌱 문장 늘리기</div></div>';
+    var cs = cur(), S = cs.S, box = $("blkMain"), ST = cs.ST;
+    var top = '<div class="subhead"><button class="back" data-bk="todo">◀ 할 일</button><div class="label" style="margin:0">🌱 ' + (X ? "문장 늘리기 (한 묶음 더)" : "오늘의 문장 늘리기") + '</div></div>';
     if (S.pos >= ST.length) {
       box.innerHTML = top + '<div style="text-align:center"><div style="font-size:36px">🌱</div><div class="en">오늘 문장 늘리기 끝!</div>' +
         '<div class="ko">한 번에 맞힌 단계: ' + S.ok + " / " + ST.length + "</div></div>" +
         '<div class="blk-sum">' + ST.map(function (x, k) { return '<div><span class="small">' + (k + 1) + '.</span> ' + hl(x[0], k ? ST[k - 1][0] : null) + ' <button data-say="' + esc(x[0]) + '">🔊</button></div>'; }).join("") + "</div>" +
-        '<div class="small">짧은 문장에 단어를 하나씩 붙이면서 영어 순서가 몸에 익어요. 내일은 다른 문장이에요.</div>' +
-        '<div class="row"><button class="big" id="blkAgain">🔁 한 번 더</button><button class="big primary" data-bk="todo">할 일로 ▶</button></div>';
+        '<div class="small">' + (X ? "연습 묶음이에요. 기록에는 오늘의 문장만 남아요." : "마지막 문장이 오늘의 문장이에요. 문장 복습에도 들어가요.") + "</div>" +
+        '<div class="row"><button id="blkAgain">🔁 한 번 더</button>' + (X ? "" : '<button id="blkMore">🌱 한 묶음 더</button><button id="blkDetail">📝 자세히</button>') + '</div>' +
+        '<div class="row"><button class="big primary" data-bk="todo">할 일로 ▶</button></div>';
       bind(); Array.prototype.forEach.call(box.querySelectorAll("[data-say]"), function (b) { b.onclick = function () { TE.speak(b.dataset.say); }; });
       $("blkAgain").onclick = function () { S.pos = 0; S.ok = 0; C = null; TE.save(); render(); };
+      if (!X) {
+        $("blkMore").onclick = function () { X = true; C = null; extraSet(); render(); };
+        $("blkDetail").onclick = function () { TE.showTab("today"); };
+      }
       return;
     }
     var prev = S.pos ? ST[S.pos - 1][0] : null;
-    var sen = { id: S.chain + "-" + S.pos, en: ST[S.pos][0], ko: ST[S.pos][1] };
+    var sen = { id: (X ? "x" + S.chain : S.sid) + "-" + S.pos, en: ST[S.pos][0], ko: ST[S.pos][1] };
+    var G = [ST[S.pos][2] || "", ST[S.pos][3] || ""];
     if (!C || C.id !== sen.id) C = newCard(sen, prev);
     var dots = '<div class="sr-dots">' + ST.map(function (x, k) { return '<i class="' + (k < S.pos ? "on" : "") + '"></i>'; }).join("") + "</div>";
     var line = C.st === "show"
@@ -94,10 +115,10 @@
     if (C.st === "play") {
       h += '<div class="blk-pool">' + C.pool.map(function (c, i) { return c.used ? "" : '<button class="blk-chip' + (c.nw && prev ? " nw" : "") + '" data-in="' + i + '">' + esc(c.w) + "</button>"; }).join("") + "</div>" +
         '<div id="blkMsg">' + (C.msg || "") + "</div>" +
-        '<div class="row"><button id="blkHear">🔊 정답 듣기</button><button id="blkOrder">🧭 순서 힌트</button><button id="blkReset">↺ 처음부터</button><button id="blkShow">👀 정답 보기</button></div>';
+        '<div class="row"><button id="blkHear">🔊 정답 듣기</button>' + (G[0] ? '<button id="blkOrder">🧭 순서 힌트</button>' : "") + '<button id="blkReset">↺ 처음부터</button><button id="blkShow">👀 정답 보기</button></div>';
     } else {
       h += '<div id="blkMsg">' + (C.st === "ok" ? '<div class="result ok">🎉 맞았어요!' + (S.pos + 1 < ST.length ? " 이제 단어를 더 붙여 볼까요?" : "") + "</div>" : '<div class="result info">이렇게 만들어요. 한 번 들어 보고 다음으로 가요.</div>') + "</div>" +
-        '<div class="blk-why"><div>🧭 <b>영어 순서:</b> ' + esc(gloss(S, S.pos)[0]) + '</div><div>💡 ' + esc(gloss(S, S.pos)[1]) + '</div></div>' +
+        (G[0] ? '<div class="blk-why"><div>🧭 <b>영어 순서:</b> ' + esc(G[0]) + '</div><div>💡 ' + esc(G[1]) + '</div></div>' : "") +
         '<div class="en blk-en" id="blkEn"></div><div id="blkExp"></div>' +
         '<div class="row"><button id="blkHear">🔊 듣기</button><button id="blkSlow">🐢 천천히</button><button id="blkMic">🎤 따라 말하기</button></div><div id="blkRes"></div>' +
         '<div class="row"><button class="big primary" id="blkNext">다음 ▶</button></div>';
@@ -117,7 +138,7 @@
           var k = +b.dataset.out; C.pool[C.placed[k]].used = false; C.placed.splice(k, 1); C.bad = []; C.msg = ""; render();
         };
       });
-      $("blkOrder").onclick = function () { C.msg = '<div class="result info">🧭 영어 순서로: ' + esc(gloss(S, S.pos)[0]) + "</div>"; render(); };
+      if ($("blkOrder")) $("blkOrder").onclick = function () { C.msg = '<div class="result info">🧭 영어 순서로: ' + esc(G[0]) + "</div>"; render(); };
       $("blkReset").onclick = function () { C.pool.forEach(function (c) { c.used = false; }); C.placed = []; C.bad = []; C.msg = ""; render(); };
       $("blkShow").onclick = function () { C.st = "show"; render(); TE.speak(sen.en); };
     } else {
@@ -128,9 +149,9 @@
       $("blkNext").onclick = function () {
         if (C.st === "ok" && C.tries === 0) S.ok++;
         S.pos++; C = null;
-        if (S.pos >= ST.length) finish();
+        if (S.pos >= ST.length && !X) finish(S);
         TE.save(); render();
-        if (S.pos >= ST.length && TE.checkDay) TE.checkDay();
+        if (S.pos >= ST.length && !X && TE.checkDay) TE.checkDay();
       };
     }
   }
@@ -147,14 +168,16 @@
     var m = newMask(en, prev), i = 0;
     return en.split(/\s+/).map(function (w) { var x = m[i++]; return x && prev ? '<b class="nwt">' + esc(w) + "</b>" : esc(w); }).join(" ");
   }
-  function finish() {
+  function finish(S) {
     var r = state.cal[TE.dateKey()] = state.cal[TE.dateKey()] || {};
     r.blk = true;
+    if (S.sid && TE.markSentDone) TE.markSentDone(S.sid);
   }
   function bind() {
-    Array.prototype.forEach.call($("blkMain").querySelectorAll("[data-bk]"), function (b) { b.onclick = function () { TE.showTab(b.dataset.bk); }; });
+    Array.prototype.forEach.call($("blkMain").querySelectorAll("[data-bk]"), function (b) { b.onclick = function () { X = false; C = null; TE.showTab(b.dataset.bk); }; });
   }
 
-  TE.renderBlk = render;
+  TE.renderBlk = function () { render(); };
+  TE.blkSteps = function () { return sentSteps(todaySet().sid); };
   if (TE.renderTodo) TE.renderTodo();
 })();
