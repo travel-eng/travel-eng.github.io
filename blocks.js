@@ -25,6 +25,51 @@
     [["I am tired.", "피곤해요."], ["I am very tired.", "아주 피곤해요."], ["I am very tired today.", "오늘 아주 피곤해요."], ["I am very tired and hungry today.", "오늘 아주 피곤하고 배고파요."]],
     [["The room is clean.", "방이 깨끗해요."], ["The room is very clean.", "방이 아주 깨끗해요."], ["The hotel room is very clean.", "호텔 방이 아주 깨끗해요."], ["The hotel room is very clean and quiet.", "호텔 방이 아주 깨끗하고 조용해요."]]
   ];
+  // 단계마다: [영어 순서대로 끊은 한국어, 왜 그 자리에 오는지]
+  var GLOSS = [
+    [["나는 / 원해요 / 커피(를)", "영어는 '누가 → 한다 → 무엇을' 순서예요. 한국어와 달리 동사(want)가 앞에 와요."],
+     ["나는 / 원해요 / 한 잔의 뜨거운 커피(를)", "꾸며 주는 말(hot)은 한국어처럼 이름(coffee) 바로 앞. a(하나)는 그보다 더 앞."],
+     ["나는 / 원해요 / 뜨거운 커피(를) / 부탁해요", "please는 문장 끝에 붙이면 공손한 부탁이 돼요."],
+     ["나는 / 원해요 / 큰 뜨거운 커피(를) / 부탁해요", "꾸미는 말이 여럿이면 보통 크기(large)가 먼저, 그다음 hot, 마지막에 coffee."],
+     ["나는 / 원해요 / 큰 뜨거운 커피(를) / 가져갈 거로 / 부탁해요", "to go(포장)처럼 덩어리로 꾸미는 말은 이름(coffee) 뒤에 붙어요."]],
+    [["나는 / 이에요 / 학생", "am은 '~이다'. 영어는 '나는 → 이다 → 학생' 순서예요."],
+     ["나는 / 이에요 / 좋은 학생", "good(좋은)은 student 바로 앞."],
+     ["나는 / 이에요 / 좋고 친절한 학생", "꾸미는 말 두 개는 and로 이어서 이름 앞에 둬요."],
+     ["나는 / 이에요 / 좋고 친절한 학생 / 한국에서 온", "'한국에서 온'(from Korea)처럼 긴 꾸밈은 이름 뒤에 붙어요."]],
+    [["어디에 / 있어요 / 그 역(이)?", "묻는 말은 Where(어디)가 맨 앞, 그다음 is."],
+     ["어디에 / 있어요 / 그 지하철 역(이)?", "subway가 station 앞에서 '어떤 역'인지 알려 줘요."],
+     ["어디에 / 있어요 / 그 가장 가까운 지하철역(이)?", "nearest(가장 가까운)도 이름 앞, the 바로 뒤."],
+     ["어디에 / 있어요 / 가장 가까운 지하철역(이) / 여기서부터?", "장소를 더 말하는 from here는 문장 끝."]],
+    [["~해도 되나요 / 제가 / 받다 / 물(을)?", "Can I ~? = 제가 ~해도 될까요? 묻는 말이라 Can이 맨 앞."],
+     ["~해도 되나요 / 제가 / 받다 / 좀 물(을)?", "some(좀)은 water 앞."],
+     ["~해도 되나요 / 제가 / 받다 / 좀 차가운 물(을)?", "cold는 some과 water 사이, 이름 바로 앞."],
+     ["~해도 되나요 / 제가 / 받다 / 좀 차가운 물(을) / 부탁해요?", "please는 끝에. 물음표 앞에 쉼표(,)를 찍어요."]],
+    [["나는 / 가지고 있어요 / 예약(을)", "'예약했어요'를 영어로는 '예약을 가지고 있다'라고 말해요."],
+     ["나는 / 가지고 있어요 / 호텔 예약(을)", "hotel이 reservation 앞에서 '어떤 예약'인지 알려 줘요."],
+     ["나는 / 가지고 있어요 / 호텔 예약(을) / 2박 동안", "기간(for two nights)은 뒤에 붙어요."],
+     ["나는 / 가지고 있어요 / 호텔 예약(을) / 2박 동안 / 김 이름으로", "'~ 이름으로'는 under + 이름, 맨 끝."]],
+    [["나는 / 필요해요 / 택시(가)", "need(필요하다) 바로 뒤에 필요한 것."],
+     ["나는 / 필요해요 / 택시(가) / 지금", "시간(now)은 보통 문장 끝."],
+     ["나는 / 필요해요 / 택시(가) / 공항으로 가는 / 지금", "'공항으로 가는'(to the airport)은 taxi 뒤에 붙고, now는 그대로 끝."],
+     ["나는 / 필요해요 / 택시(가) / 공항으로 가는 / 지금 / 부탁해요", "please는 맨 끝, 앞에 쉼표."]],
+    [["나는 / 잃어버렸어요 / 내 가방(을)", "lost = 잃어버렸다(과거). 동사 뒤에 잃어버린 것."],
+     ["나는 / 잃어버렸어요 / 내 검은 가방(을)", "색깔(black)은 my와 bag 사이."],
+     ["나는 / 잃어버렸어요 / 내 검은 가방(을) / 버스에서", "장소(on the bus)는 뒤에."],
+     ["나는 / 잃어버렸어요 / 내 검은 가방(을) / 버스에서 / 오늘", "영어는 보통 '장소 → 시간' 순서라 today가 맨 끝."]],
+    [["나는 / 좋아해요 / 이것(을)", "like(좋아하다) 뒤에 좋아하는 것."],
+     ["나는 / 좋아해요 / 이 셔츠(를)", "this가 shirt 앞에 오면 '이 ~'가 돼요."],
+     ["나는 / 좋아해요 / 이 파란 셔츠(를)", "색깔(blue)은 this와 shirt 사이."],
+     ["나는 / 좋아해요 / 이 파란 셔츠(를) / 아주 많이", "very much(정말 많이)는 문장 끝. 한국어처럼 앞에 두지 않아요."]],
+    [["나는 / 이에요 / 피곤한", "상태도 am(~이다) 뒤에 써요. I tired.는 틀린 말이에요."],
+     ["나는 / 이에요 / 아주 피곤한", "very는 꾸미는 말(tired) 바로 앞."],
+     ["나는 / 이에요 / 아주 피곤한 / 오늘", "시간(today)은 끝."],
+     ["나는 / 이에요 / 아주 피곤하고 배고픈 / 오늘", "상태 두 개는 and로 잇고, today는 그대로 끝."]],
+    [["그 방은 / 이에요 / 깨끗한", "영어는 '방은 → 이다 → 깨끗한' 순서예요."],
+     ["그 방은 / 이에요 / 아주 깨끗한", "very는 clean 바로 앞."],
+     ["그 호텔 방은 / 이에요 / 아주 깨끗한", "hotel이 room 앞에서 '어떤 방'인지 알려 줘요."],
+     ["그 호텔 방은 / 이에요 / 아주 깨끗하고 조용한", "상태 두 개는 and로 이어요."]]
+  ];
+  function gloss(S, k) { var g = (GLOSS[S.chain] || [])[k]; return g || ["", ""]; }
   // 오늘의 사슬 하나 (날마다 다음 사슬, 그날 안에서는 같은 사슬)
   function todaySet() {
     var t = TE.dateKey();
@@ -80,9 +125,11 @@
     if (C.st === "play") {
       h += '<div class="blk-pool">' + C.pool.map(function (c, i) { return c.used ? "" : '<button class="blk-chip' + (c.nw && prev ? " nw" : "") + '" data-in="' + i + '">' + esc(c.w) + "</button>"; }).join("") + "</div>" +
         '<div id="blkMsg">' + (C.msg || "") + "</div>" +
-        '<div class="row"><button id="blkHear">🔊 정답 듣기</button><button id="blkReset">↺ 처음부터</button><button id="blkShow">👀 정답 보기</button></div>';
+        '<div class="row"><button id="blkHear">🔊 정답 듣기</button><button id="blkOrder">🧭 순서 힌트</button><button id="blkReset">↺ 처음부터</button><button id="blkShow">👀 정답 보기</button></div>';
     } else {
       h += '<div id="blkMsg">' + (C.st === "ok" ? '<div class="result ok">🎉 맞았어요!' + (S.pos + 1 < ST.length ? " 이제 단어를 더 붙여 볼까요?" : "") + "</div>" : '<div class="result info">이렇게 만들어요. 한 번 들어 보고 다음으로 가요.</div>') + "</div>" +
+        '<div class="blk-why"><div>🧭 <b>영어 순서:</b> ' + esc(gloss(S, S.pos)[0]) + '</div><div>💡 ' + esc(gloss(S, S.pos)[1]) + '</div></div>' +
+        '<div class="en blk-en" id="blkEn"></div><div id="blkExp"></div>' +
         '<div class="row"><button id="blkHear">🔊 듣기</button><button id="blkSlow">🐢 천천히</button><button id="blkMic">🎤 따라 말하기</button></div><div id="blkRes"></div>' +
         '<div class="row"><button class="big primary" id="blkNext">다음 ▶</button></div>';
     }
@@ -101,9 +148,12 @@
           var k = +b.dataset.out; C.pool[C.placed[k]].used = false; C.placed.splice(k, 1); C.bad = []; C.msg = ""; render();
         };
       });
+      $("blkOrder").onclick = function () { C.msg = '<div class="result info">🧭 영어 순서로: ' + esc(gloss(S, S.pos)[0]) + "</div>"; render(); };
       $("blkReset").onclick = function () { C.pool.forEach(function (c) { c.used = false; }); C.placed = []; C.bad = []; C.msg = ""; render(); };
       $("blkShow").onclick = function () { C.st = "show"; render(); TE.speak(sen.en); };
     } else {
+      $("blkEn").textContent = sen.en;
+      if (TE.decorate) TE.decorate($("blkEn"), $("blkExp"));
       $("blkSlow").onclick = function () { TE.speak(sen.en, true); };
       $("blkMic").onclick = function () { TE.listen($("blkMic"), sen.en, $("blkRes")); };
       $("blkNext").onclick = function () {

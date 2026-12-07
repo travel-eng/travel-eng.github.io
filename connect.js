@@ -83,5 +83,17 @@ window.LINKS = [
   { t: "weak", re: "for five", k: "퍼파이브" },
   { t: "weak", re: "for me", k: "퍼미" },
   { t: "weak", re: "for here", k: "퍼히어" },
+  { t: "stop", re: "want a", k: "원어 → 워너 (t가 거의 안 들려요)" },
+  { t: "stop", re: "hot coffee", k: "핫커피 (t 멈춤)" },
+  { t: "link", re: "am a", k: "애머" },
+  { t: "link", re: "good and", k: "구댄 (and는 '언'처럼 약하게)" },
+  { t: "stop", re: "cold water", k: "콜(드)워러" },
+  { t: "stop", re: "nearest subway", k: "니어리스(트)써브웨이" },
+  { t: "stop", re: "black bag", k: "블랙(ㄱ)백" },
+  { t: "weak", re: "taxi to", k: "택시터" },
+  { t: "weak", re: "to the", k: "터더" },
+  { t: "link", re: "room is", k: "루미즈" },
+  { t: "link", re: "tired and", k: "타이어던" },
+  { t: "link", re: "clean and", k: "클리넌" },
   { t: "link", re: "the airport", k: "디-에어포트 (모음 앞 the는 '디')" }
 ];
