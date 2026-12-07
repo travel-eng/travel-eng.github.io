@@ -117,7 +117,7 @@
     var it = P.list[P.i]; if (!it) return;
     box.innerHTML = '<div class="lsn-en">' + esc(it.en) + "</div>" +
       '<div class="lsn-ko">' + esc(it.ko) + "</div>" +
-      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 한 번 더 들어요", "🗣️ 따라 말해 봐요"][P.step] + "</div>";
+      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 듣고 따라 말해요", "🔊 한 번 더, 따라 말해요"][P.step] + "</div>";
   }
   function render() {
     var m = state.lsnMode || "m";
