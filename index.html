@@ -383,6 +383,9 @@ span.blk-chip{display:inline-flex;align-items:center;border:1px solid var(--line
 .lsn-now .dim{opacity:.45}
 #tab-todo .lsn-go{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0 0 6px;border-radius:12px;background:#e3f7ef}
 #tab-todo .lsn-go button{min-height:32px;padding:3px 12px;font-size:14px;margin:0}
+.back-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);max-width:86%;background:rgba(30,40,60,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:all .25s;z-index:999}
+.back-toast span{font-size:13px;opacity:.9}
+.back-toast.on{opacity:1;transform:translate(-50%,0)}
 .blk-sum div{padding:3px 0;font-size:16px}
 .blk-sum button{min-height:26px;padding:1px 8px;font-size:12px}
 .bk-row{flex-wrap:wrap;gap:6px}
@@ -686,6 +689,7 @@ span.blk-chip{display:inline-flex;align-items:center;border:1px solid var(--line
 <script src="listen.js"></script>
 <script src="cloud-config.js"></script>
 <script src="backup.js"></script>
+<script src="back.js"></script>
 
 </body>
 </html>
