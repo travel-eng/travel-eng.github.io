@@ -67,7 +67,7 @@
     var it = P.list[P.i];
     show();
     // 2026-12-07: 한국어 뜻은 소리로 안 읽고 화면에만 (영어 → 영어 천천히)
-    var steps = [[it.en, "en", 0.9], [it.en, "en", 0.65]];
+    var steps = [[it.en, "en", 1.0], [it.en, "en", 0.65]]; // 한 번은 보통 빠르기, 한 번은 천천히
     (function run(k) {
       if (!P.on) return;
       if (k >= steps.length) { P.i++; setTimeout(play, 600); return; }
@@ -115,7 +115,7 @@
     var it = P.list[P.i]; if (!it) return;
     box.innerHTML = '<div class="lsn-en">' + esc(it.en) + "</div>" +
       '<div class="lsn-ko">' + esc(it.ko) + "</div>" +
-      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 영어", "🐢 천천히 영어"][P.step] + "</div>";
+      '<div class="small">' + (P.i < P.todayN ? "⭐ 오늘 배운 것 · " : "") + ["🔊 보통 빠르기", "🐢 천천히"][P.step] + "</div>";
   }
   function render() {
     var m = state.lsnMode || "m";
@@ -125,7 +125,7 @@
       '<div id="lsnNow" class="lsn-now"></div>' +
       '<div class="row">' + (P.on ? '<button class="big" id="lsnStop">⏸ 멈춤</button><button class="big" id="lsnSkip">⏭ 다음</button>' : '<button class="big primary" id="lsnStart">▶ 시작</button>') + "</div>" +
       '<div class="small" id="lsnTime">' + timeText() + "</div>" +
-      '<div class="small" style="margin-top:4px">순서: 영어 → 영어 천천히. 뜻은 화면에만 나와요. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
+      '<div class="small" style="margin-top:4px">순서: 영어 보통 빠르기 → 영어 천천히. 뜻은 화면에만 나와요. 오늘 배운 것이 먼저 나오고, 그다음 예전에 배운 것이 섞여 나와요. 소리를 듣는 동안 화면이 꺼지지 않게 해 둬요.</div>';
     show();
     Array.prototype.forEach.call($("lsnMain").querySelectorAll("[data-lb]"), function (b) { b.onclick = function () { stop(); TE.showTab("todo"); }; });
     Array.prototype.forEach.call($("lsnSeg").querySelectorAll("button"), function (b) {
